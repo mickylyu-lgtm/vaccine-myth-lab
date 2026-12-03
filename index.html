@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaccine Myth Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an explainer site. Blue intro band with three headline numbers, then four short color-coded lessons in one column, each with one picture or one thing to try. */
+:root{--bg:#F2F4FF;--ink:#151B33;--card:#FFFFFF;--inset:#E7EBFB;--line:rgba(21,27,51,.16);--blue:#2340D9;--stamp:#E0402D;--ok:#0C8F58;--muted:#565E78;--violet:#7B35C9;--band:#2340D9;--sun:#FFC83D;
+--display:"Bricolage Grotesque","Atkinson Hyperlegible",Verdana,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#13171D;--ink:#E8EAED;--card:#1B2129;--inset:#252C36;--line:rgba(232,234,237,.18);--blue:#8AB4F8;--stamp:#F28B82;--ok:#81C995;--muted:#A0A7B1;--violet:#C9A0FF;--band:#1B2B86}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#13171D;--ink:#E8EAED;--card:#1B2129;--inset:#252C36;--line:rgba(232,234,237,.18);--blue:#8AB4F8;--stamp:#F28B82;--ok:#81C995;--muted:#A0A7B1;--violet:#C9A0FF;--band:#1B2B86}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.08rem/1.65 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0;max-width:62ch}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.label{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.btn{display:inline-block;border:0;background:var(--acc,var(--blue));color:var(--card);padding:.65rem 1.2rem;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{font-size:.9rem;color:var(--muted)}
+.cite{font-size:.85rem;white-space:nowrap}
+.sec{padding:72px 0 0;scroll-margin-top:56px;--acc:var(--blue)}
+.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.sec-head .label{align-self:flex-start;background:var(--acc);color:var(--card);padding:.2rem .8rem;border-radius:999px}
+.sec-head h2{font-size:clamp(1.9rem,4.8vw,2.7rem)}
+.sec-head p{font-size:1.15rem}
+.panel{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:14px;padding:clamp(16px,3vw,26px);display:flex;flex-direction:column;gap:16px}
+.status{font-weight:700;min-height:1.6em}
+.panel h3{font-size:1.4rem}
+.steps{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.93rem}
+.legend svg{width:22px;height:22px;vertical-align:-6px;margin-right:6px}
+.meter{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.95rem}
+.meter .track{height:14px;background:var(--inset);border-radius:7px;overflow:hidden}
+#germBar{height:100%;width:0;background:var(--ok);border-radius:7px;transition:width .12s linear,background .2s}
+.meter b{min-width:6.5em;text-align:right}
+.why{background:var(--acc);color:var(--card);padding:12px 16px;border-radius:10px;font-weight:700;max-width:none;animation:pop .45s}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.result{background:var(--inset);border-radius:10px;padding:12px 16px;border-left:6px solid var(--line)}
+.result b{display:block;font-family:var(--display);font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.result.bad{border-left-color:var(--stamp)}.result.good{border-left-color:var(--ok)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--muted)}
+.rise{animation:rise .6s ease-out}
+@keyframes rise{from{opacity:.15;transform:translateY(20px)}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:.3}40%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- NAV + INTRO -->
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.bar a{flex:none;padding:.35rem .75rem;border-radius:999px;color:var(--ink);text-decoration:none;font-size:.93rem;white-space:nowrap}
+.bar a:hover{background:var(--inset)}
+.bar a.here{background:var(--ink);color:var(--card)}
+.bar .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;padding-left:0;margin-right:auto}
+.bar .brand:hover{background:none}
+.hero{background:var(--band);color:#fff;padding:52px 0 56px}
+.hero .wrap{display:flex;flex-direction:column;gap:32px}
+.hero-top{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:center}
+.hero-copy{display:flex;flex-direction:column;gap:18px}
+.hero h1{font-size:clamp(2.5rem,7vw,4.2rem);line-height:1}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero-copy p{font-size:1.2rem}
+.hero .btn{background:var(--sun);color:#151B33;align-self:flex-start}
+.art{width:100%;height:auto;display:block}
+.art .shield{fill:var(--sun)}
+.art .tick{fill:none;stroke:var(--band);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;animation:draw 1.2s .3s ease-out both}
+@keyframes draw{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+.art .ring{fill:none;stroke:var(--sun);stroke-width:2;opacity:0;transform-origin:150px 120px;animation:ring 3s ease-out infinite}
+.art .r2{animation-delay:1.5s}
+@keyframes ring{from{transform:scale(.8);opacity:.6}to{transform:scale(1.7);opacity:0}}
+.art .g{fill:#FF8A7A;stroke:#FF8A7A;animation:bounce 3.2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translate(0,0)}45%{transform:translate(var(--dx),var(--dy))}53%{transform:translate(calc(var(--dx)*.85),calc(var(--dy)*.85))}}
+.art .orbit{transform-origin:150px 120px;animation:spin 30s linear infinite;stroke:#8DF5C0;fill:none;stroke-width:3.5;stroke-linecap:round}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fact{background:rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.fact b{font-family:var(--display);font-size:2.3rem;line-height:1;color:var(--sun)}
+.fact span{font-size:.98rem}
+.fact a{color:rgba(255,255,255,.85);font-size:.85rem}
+@media (max-width:680px){.hero-top{grid-template-columns:1fr}.art{max-width:260px;margin:0 auto}}
+</style>
+<nav class="bar" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Vaccine Myth Lab</a>
+    <a href="#how">How vaccines work</a>
+    <a href="#community">Community immunity</a>
+    <a href="#myths">Myths and facts</a>
+    <a href="#spot">Spot bad claims</a>
+    <a href="#sources">Sources</a>
+  </div>
+</nav>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <h1>Vaccines, <em>explained simply</em></h1>
+        <p>How vaccines protect you, why they protect the people around you, and what the evidence says about common myths. Four short lessons, each with its sources.</p>
+        <a class="btn" href="#how">Start reading</a>
+      </div>
+      <svg class="art" viewBox="0 0 300 240" role="img" aria-label="Animated picture: germs bounce off a shield while antibodies circle it"><defs><g id="germ"><circle r="8"/><g stroke-width="2.5" stroke-linecap="round"><line y1="-8" y2="-13"/><line y1="-8" y2="-13" transform="rotate(45)"/><line y1="-8" y2="-13" transform="rotate(90)"/><line y1="-8" y2="-13" transform="rotate(135)"/><line y1="-8" y2="-13" transform="rotate(180)"/><line y1="-8" y2="-13" transform="rotate(225)"/><line y1="-8" y2="-13" transform="rotate(270)"/><line y1="-8" y2="-13" transform="rotate(315)"/></g></g></defs>
+        <circle class="ring" cx="150" cy="120" r="58"/><circle class="ring r2" cx="150" cy="120" r="58"/>
+        <g class="orbit"><path d="M0 9V0L-7 -8M0 0L7 -8" transform="translate(150,36)"/><path d="M0 9V0L-7 -8M0 0L7 -8" transform="translate(234,120) rotate(90)"/><path d="M0 9V0L-7 -8M0 0L7 -8" transform="translate(150,204) rotate(180)"/><path d="M0 9V0L-7 -8M0 0L7 -8" transform="translate(66,120) rotate(270)"/></g>
+        <path class="shield" d="M150 62l44 16v36c0 32-20 52-44 64c-24-12-44-32-44-64v-36z"/><path class="tick" d="M130 120l14 14l28-30"/>
+        <use class="g" href="#germ" x="30" y="40" style="--dx:60px;--dy:40px"/><use class="g" href="#germ" x="270" y="50" style="--dx:-60px;--dy:35px;animation-delay:.6s"/><use class="g" href="#germ" x="25" y="190" style="--dx:62px;--dy:-35px;animation-delay:1.2s"/><use class="g" href="#germ" x="275" y="185" style="--dx:-62px;--dy:-32px;animation-delay:1.8s"/><use class="g" href="#germ" x="150" y="14" style="--dx:0px;--dy:40px;animation-delay:2.4s"/>
+      </svg>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>154 million</b><span>lives saved by vaccines worldwide in the last 50 years</span><a href="#sources">WHO, source 2</a></div>
+      <div class="fact"><b>97%</b><span>protection against measles from two vaccine doses</span><a href="#sources">CDC, source 7</a></div>
+      <div class="fact"><b>95%</b><span>of a community needs measles vaccine to stop outbreaks</span><a href="#sources">WHO, source 2</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 HOW -->
+<style>
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.tcard svg{width:96px;height:60px}
+.tcard span{font-size:.98rem;color:var(--muted)}
+.t-germ{fill:none;stroke:var(--stamp);stroke-width:3;stroke-dasharray:5 5;transform-origin:center;transform-box:fill-box;animation:spin 9s linear infinite}
+.t-ab{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;animation:blink 2.4s infinite}
+.t-mem{fill:none;stroke:var(--ok);stroke-width:3.5;animation:blink 2.4s infinite}
+.t-dot{fill:var(--ok)}
+.d2{animation-delay:.5s}.d3{animation-delay:1s}
+canvas{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--inset)}
+</style>
+<section class="sec" id="how">
+  <div class="sec-head">
+    <span class="label">Lesson 1</span>
+    <h2>How vaccines work</h2>
+    <p>The first time your body meets a germ, it needs days to build its defenses, and you can get sick while it catches up. A vaccine gives your immune system a safe practice round first. <a class="cite" href="#sources">Source 1</a></p>
+  </div>
+  <div class="trio">
+    <div class="tcard"><svg viewBox="0 0 96 60" aria-hidden="true"><circle class="t-germ" cx="48" cy="30" r="18"/></svg><b>1. A safe preview</b><span>The vaccine shows your body a harmless piece of the germ.</span></div>
+    <div class="tcard"><svg viewBox="0 0 96 60" aria-hidden="true"><path class="t-ab" d="M20 48V30L10 16M20 30L30 16"/><path class="t-ab d2" d="M48 48V30L38 16M48 30L58 16"/><path class="t-ab d3" d="M76 48V30L66 16M76 30L86 16"/></svg><b>2. Antibodies form</b><span>Your immune system builds antibodies shaped to fit that germ.</span></div>
+    <div class="tcard"><svg viewBox="0 0 96 60" aria-hidden="true"><circle class="t-mem" cx="20" cy="30" r="12"/><circle class="t-dot" cx="20" cy="30" r="4"/><circle class="t-mem d2" cx="48" cy="30" r="12"/><circle class="t-dot" cx="48" cy="30" r="4"/><circle class="t-mem d3" cx="76" cy="30" r="12"/><circle class="t-dot" cx="76" cy="30" r="4"/></svg><b>3. Memory stays</b><span>Memory cells remain on guard, ready to respond fast next time.</span></div>
+  </div>
+  <div class="panel">
+    <span class="label">Try it yourself</span>
+    <h3>What happens when a germ gets in?</h3>
+    <ol class="steps">
+      <li>Press <b>Body without a vaccine</b> and watch the germs multiply.</li>
+      <li>Press <b>Body with a vaccine</b> and watch again.</li>
+      <li>Compare the two results at the bottom.</li>
+    </ol>
+    <div class="row">
+      <button class="btn" id="runNone">1. Body without a vaccine</button>
+      <button class="btn" id="runVax">2. Body with a vaccine</button>
+    </div>
+    <div class="legend">
+      <span><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="5" fill="var(--stamp)"/><g stroke="var(--stamp)" stroke-width="2" stroke-linecap="round"><path d="M11 2v3M11 17v3M2 11h3M17 11h3M4.6 4.6l2 2M15.4 15.4l2 2M4.6 17.4l2-2M15.4 6.6l2-2"/></g></svg><b>Germ:</b> makes you sick</span>
+      <span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 20v-9L5 3M11 11l6-8" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/></svg><b>Antibody:</b> destroys germs</span>
+      <span><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="var(--ok)" stroke-width="3"/><circle cx="11" cy="11" r="3" fill="var(--ok)"/></svg><b>Memory cell:</b> remembers the germ</span>
+    </div>
+    <canvas id="field" height="220" aria-label="Animation of germs and antibodies inside the body"></canvas>
+    <div class="meter"><span>Germ level</span><div class="track"><div id="germBar"></div></div><b id="germState">Feeling fine</b></div>
+    <p class="status" id="simStatus" aria-live="polite">Press button 1 to begin.</p>
+    <div class="results">
+      <div class="result bad"><span class="label">Result without a vaccine</span><b id="pkNone">Not run yet</b></div>
+      <div class="result good"><span class="label">Result with a vaccine</span><b id="pkVax">Not run yet</b></div>
+    </div>
+    <p class="why" id="simWhy" hidden>What this shows: the vaccinated body already knew the germ, so it won before the person felt sick.</p>
+    <p class="note">A simplified model. The pattern is real; the exact numbers are for illustration.</p>
+  </div>
+</section>
+
+<!-- 2 COMMUNITY -->
+<style>
+#community{--acc:var(--ok)}
+.town{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--line)}
+.town span{aspect-ratio:1;border-radius:50%;border:2px solid var(--muted);transition:background .25s,border-color .25s}
+.town .v{background:var(--blue);border-color:var(--blue)}
+.town .x{border-radius:2px;border-color:var(--sun);background:var(--sun)}
+.town .inf{background:var(--stamp)!important;border-color:var(--stamp)!important;animation:pop .45s}
+.viz{background:var(--inset);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.vrow{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:10px;align-items:center;font-size:.92rem}
+.vrow b{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.track{height:14px;background:var(--card);border-radius:7px;overflow:hidden}
+.fill{height:100%;width:var(--w);background:var(--muted);border-radius:7px;animation:grow 1s ease-out}
+.fill.b{background:var(--stamp)}
+@keyframes grow{from{width:0}}
+@media (max-width:520px){.vrow{grid-template-columns:1fr auto}.track{grid-column:1/-1;order:3}}
+.aside{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+</style>
+<section class="sec" id="community">
+  <div class="sec-head">
+    <span class="label">Lesson 2</span>
+    <h2>Why your vaccine protects other people</h2>
+    <p>Germs spread from person to person. When almost everyone is immune, a germ runs out of people to infect. That protects people who cannot be vaccinated, such as newborns and some people with cancer. For measles, about 95% of people need the vaccine. <a class="cite" href="#sources">Sources 2, 7</a></p>
+  </div>
+  <div class="panel">
+    <span class="label">Try it yourself</span>
+    <h3>Can measles spread through this town?</h3>
+    <ol class="steps">
+      <li>Each dot is one of 400 people. Choose how many of them are vaccinated.</li>
+      <li>One person with measles arrives. Dots turn red as people catch it.</li>
+      <li>Try another rate and compare the results at the bottom.</li>
+    </ol>
+    <div class="row" id="covBtns">
+      <button class="btn" data-c="60">60% vaccinated</button>
+      <button class="btn" data-c="80">80% vaccinated</button>
+      <button class="btn" data-c="95">95% vaccinated</button>
+    </div>
+    <div class="town" id="town" role="img" aria-label="Grid of 400 people"></div>
+    <div class="key">
+      <span><i style="background:var(--blue);border-color:var(--blue)"></i>Vaccinated</span>
+      <span><i></i>Not vaccinated</span>
+      <span><i style="background:var(--sun);border-color:var(--sun);border-radius:2px"></i>Cannot be vaccinated</span>
+      <span><i style="background:var(--stamp);border-color:var(--stamp)"></i>Caught measles</span>
+    </div>
+    <p class="status" id="townStatus" aria-live="polite">Nobody is sick yet. Choose a vaccination rate to begin.</p>
+    <div class="results">
+      <div class="result" id="tile60"><span class="label">60% vaccinated</span><b id="res60">Not tried yet</b></div>
+      <div class="result" id="tile80"><span class="label">80% vaccinated</span><b id="res80">Not tried yet</b></div>
+      <div class="result" id="tile95"><span class="label">95% vaccinated</span><b id="res95">Not tried yet</b></div>
+    </div>
+    <p class="note" id="tCant"></p>
+    <p class="why" id="townWhy" hidden>What this shows: the more people are vaccinated, the fewer get sick, including people who cannot be vaccinated.</p>
+    <p class="note">A simplified model of 400 people who mix at random, showing a typical result for each rate.</p>
+  </div>
+  <div class="aside">
+    <h3>Why this matters now</h3>
+    <p>Measles was declared eliminated in the United States in 2000. As vaccination rates slipped, it came back. <a class="cite" href="#sources">Source 5</a></p>
+    <div class="viz">
+      <div class="vrow"><span>US measles cases, all of 2025</span><div class="track"><div class="fill" style="--w:49.9%"></div></div><b>2,289</b></div>
+      <div class="vrow"><span>2026, through 22 October</span><div class="track"><div class="fill b" style="--w:100%"></div></div><b>4,588</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 MYTHS -->
+<style>
+#myths{--acc:var(--stamp)}
+.claims{display:flex;flex-direction:column;gap:12px}
+.claims details{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.claims summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,2.8vw,1.4rem);line-height:1.2}
+.claims summary::-webkit-details-marker{display:none}
+.claims summary::after{content:"+";margin-left:auto;font-size:1.6rem;line-height:1;color:var(--muted);transition:transform .2s}
+.claims details[open] summary::after{transform:rotate(45deg)}
+.claims summary:hover{background:var(--inset)}
+.pill{flex:none;font-family:var(--body);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:.15rem .6rem;border-radius:999px;color:var(--card)}
+.pill.myth{background:var(--stamp)}.pill.fact{background:var(--ok)}
+.body{padding:0 18px 18px;display:flex;flex-direction:column;gap:14px}
+.short{font-size:1.15rem;font-weight:700}
+.src{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem}
+.fill.pos{background:var(--blue)}
+.viz.big{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.viz.big b{font-family:var(--display);font-size:2rem;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
+.irow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.92rem}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--card);border:1.5px solid var(--muted)}
+.dots i.hit{background:var(--stamp);border-color:var(--stamp);animation:pop .5s .4s both}
+.cell{width:100%;max-width:420px;height:auto;align-self:center}
+.cell text{font:11px var(--body);fill:var(--muted)}
+.c-wall{fill:var(--card);stroke:var(--line);stroke-width:2}
+.c-nuc{fill:var(--inset);stroke:var(--ink);stroke-width:2}
+.c-dna{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round}
+.c-mrna{animation:knock 2.6s ease-in-out infinite}
+.c-mrna path{fill:none;stroke:var(--blue);stroke-width:3.5;stroke-linecap:round}
+@keyframes knock{0%,100%{transform:translateX(0)}50%{transform:translateX(90px)}58%{transform:translateX(76px)}66%{transform:translateX(90px)}}
+.c-p{fill:var(--stamp);animation:blink 2.4s infinite}
+</style>
+<section class="sec" id="myths">
+  <div class="sec-head">
+    <span class="label">Lesson 3</span>
+    <h2>Myths and facts</h2>
+    <p>Six things people say about vaccines. Five are myths and one is true. Open each one to see the short answer and the evidence behind it.</p>
+  </div>
+  <div class="claims" id="claims"></div>
+</section>
+
+<!-- 4 SPOT -->
+<style>
+#spot{--acc:var(--violet)}
+.flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.flag{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.flag h3{font-size:1.25rem}
+.bubble{background:var(--inset);border-radius:14px 14px 14px 4px;padding:12px 14px;font-style:italic}
+.ask{font-weight:700;color:var(--acc)}
+.flag p{font-size:.98rem}
+</style>
+<section class="sec" id="spot">
+  <div class="sec-head">
+    <span class="label">Lesson 4</span>
+    <h2>How to spot a misleading claim</h2>
+    <p>Misleading posts about vaccines tend to reuse the same few moves. Learn these three and one question to ask for each. The example posts are invented for this page.</p>
+  </div>
+  <div class="flags">
+    <article class="flag">
+      <h3>Timing passed off as cause</h3>
+      <div class="bubble">My nephew got his shots on Tuesday and had a cold by Thursday. Do the math.</div>
+      <span class="ask">Ask: would this have happened anyway?</span>
+      <p>Two things happening close together does not mean one caused the other. Kids catch colds all the time, so some will land right after a shot by chance.</p>
+    </article>
+    <article class="flag">
+      <h3>A tiny study, a huge claim</h3>
+      <div class="bubble">A study of 12 kids PROVES what the big studies missed.</div>
+      <span class="ask">Ask: how many people were studied?</span>
+      <p>The 1998 paper that started the autism scare looked at 12 children and was retracted in 2010. A later study followed 657,461 children and found no link. <a class="cite" href="#sources">Sources 3, 16</a></p>
+    </article>
+    <article class="flag">
+      <h3>A scary ingredient, no dose</h3>
+      <div class="bubble">This vaccine contains FORMALDEHYDE. The stuff in embalming fluid!</div>
+      <span class="ask">Ask: how much is in it?</span>
+      <p>Naming a chemical without the amount tells you nothing. Your own body makes formaldehyde every day as part of normal metabolism. <a class="cite" href="#sources">Source 11</a></p>
+    </article>
+  </div>
+</section>
+
+<!-- TAKEAWAYS + SOURCES -->
+<style>
+#recap{--acc:var(--ink)}
+.recap{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;counter-reset:r}
+.recap li{counter-increment:r;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 58px;position:relative}
+.recap li::before{content:counter(r);position:absolute;left:16px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);font-weight:700;display:flex;align-items:center;justify-content:center}
+#sources{--acc:var(--muted)}
+#srcList{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:10px}
+#srcList span{color:var(--muted);font-size:.9rem}
+footer{padding:40px 0 64px}
+</style>
+<section class="sec" id="recap">
+  <div class="sec-head">
+    <h2>The four things to remember</h2>
+  </div>
+  <ol class="recap">
+    <li>A vaccine lets your body practice on a harmless preview of a germ, so it can beat the real one fast.</li>
+    <li>When enough people are vaccinated, germs cannot spread. That protects people who cannot be vaccinated.</li>
+    <li>Large, careful studies show vaccines are safe and work well. Side effects are real but usually mild.</li>
+    <li>Before you believe a claim, ask how many people were studied, how big the dose is, and whether timing is being passed off as cause.</li>
+  </ol>
+</section>
+
+<section class="sec" id="sources">
+  <div class="sec-head">
+    <span class="label">Check our work</span>
+    <h2>Sources</h2>
+    <p>Every claim on this page comes from a health agency, a children's hospital or a peer-reviewed study. Figures were checked on 3 December 2026. Some, such as measles counts, are updated weekly.</p>
+  </div>
+  <div class="panel"><ol id="srcList"></ol></div>
+</section>
+
+</main>
+<footer class="wrap">
+  <p class="note">This page is for learning and is not medical advice. For decisions about your own vaccines, talk with a doctor, nurse or pharmacist who knows your health history.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
+var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+function rnd(a,b){return a+Math.random()*(b-a)}
+
+/* ---------- sources ---------- */
+var SRC=[
+ ["World Health Organization","How do vaccines work? (2025)","https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work"],
+ ["WHO, UNICEF, Gavi","Global immunization efforts have saved at least 154 million lives over the past 50 years (2024, study in The Lancet)","https://www.who.int/news/item/24-04-2024-global-immunization-efforts-have-saved-at-least-154-million-lives-over-the-past-50-years"],
+ ["Hviid et al., Annals of Internal Medicine","Measles, Mumps, Rubella Vaccination and Autism: A Nationwide Cohort Study (2019)","https://pubmed.ncbi.nlm.nih.gov/30831578/"],
+ ["World Health Organization","Expert group's new analysis reaffirms there is no link between vaccines and autism (Dec 2025)","https://www.who.int/news/item/11-12-2025-who-expert-group-s-new-analysis-reaffirms-there-is-no-link-between-vaccines-and-autism"],
+ ["US Centers for Disease Control and Prevention","Measles Cases and Outbreaks (updated weekly)","https://www.cdc.gov/measles/data-research/"],
+ ["US Centers for Disease Control and Prevention","Complications of Measles","https://www.cdc.gov/measles/symptoms/complications.html"],
+ ["US Centers for Disease Control and Prevention","Measles Vaccine Recommendations: MMR efficacy","https://www.cdc.gov/measles/hcp/vaccine-considerations/index.html"],
+ ["US Department of Health and Human Services","Is it safe for my child to get multiple vaccines at once?","https://www.hhs.gov/letsgetreal/learn-about-childrens-vaccines/questions-about-vaccines/is-it-safe-for-my-child-to-get-multiple-vaccines-at-once-while-their-body-is-still-developing"],
+ ["Children's Hospital of Philadelphia, Vaccine Education Center","Immune System and Vaccines","https://www.chop.edu/vaccine-education-center/human-immune-system/immune-system-and-vaccines"],
+ ["National Human Genome Research Institute (NIH)","Understanding COVID-19 mRNA Vaccines","https://www.genome.gov/about-genomics/fact-sheets/Understanding-COVID-19-mRNA-Vaccines"],
+ ["Children's Hospital of Philadelphia, Vaccine Education Center","Vaccine Ingredients","https://www.chop.edu/vaccine-education-center/vaccine-safety/vaccine-ingredients"],
+ ["World Health Organization","Vaccines and immunization: Vaccine safety, questions and answers (2025)","https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-vaccine-safety"],
+ ["US Department of Health and Human Services","What are the side effects of vaccines?","https://www.hhs.gov/letsgetreal/learn-about-childrens-vaccines/questions-about-vaccines/what-are-the-side-effects-of-vaccines"],
+ ["NPR, via OPB","The CDC revives debunked 'link' between childhood vaccines and autism (Nov 2025)","https://www.opb.org/article/2025/11/20/the-cdc-revives-debunked-link-between-childhood-vaccines-and-autism/"],
+ ["Children's Hospital of Philadelphia","3 questions you will get about the new mRNA vaccines","https://www.chop.edu/vaccine-update-healthcare-professionals/newsletter/news-views-3-questions-you-will-get-about-new-mrna-vaccines"],
+ ["Canadian Medical Association Journal","Lancet retracts 12-year-old article linking autism to MMR vaccines (2010)","https://pmc.ncbi.nlm.nih.gov/articles/PMC2831678/"]
+];
+$("srcList").innerHTML=SRC.map(function(s){return '<li><a href="'+s[2]+'" target="_blank" rel="noopener">'+s[1]+'</a><br><span>'+s[0]+'</span></li>'}).join("");
+function links(ids){return '<div class="src"><b>Evidence:</b>'+ids.map(function(i){var s=SRC[i-1];return '<a href="'+s[2]+'" target="_blank" rel="noopener">['+i+'] '+s[0]+'</a>'}).join("")+'</div>'}
+
+/* ---------- lesson 1: immune response ---------- */
+var field=$("field"),FH=220,fw=0,fx=null,cur=null,raf=0,lastT=0,acc=0;
+function sizeField(){
+  var d=window.devicePixelRatio||1,w=field.clientWidth;
+  if(!w||(w===fw&&fx))return;
+  fw=w;field.width=Math.round(w*d);field.height=Math.round(FH*d);field.style.height=FH+"px";
+  fx=field.getContext("2d");fx.setTransform(d,0,0,d,0,0);
+}
+function newRun(kind){return {kind:kind,t:0,G:3,A:0,onset:kind==="vax"?10:70,A0:kind==="vax"?10:2,sick:0,over:false,germs:[],abs:[],intro:kind==="vax"?75:0,introMax:75}}
+function tick(r){
+  if(r.intro>0){r.intro--;if(r.intro===0)$("simStatus").textContent="Now the real germ arrives. Watch how fast the antibodies show up.";return}
+  if(r.over)return;
+  r.t++;
+  if(r.t>=r.onset){if(r.A===0)r.A=r.A0;r.A+=0.12*r.A*(1-r.A/200)}
+  r.G+=0.085*r.G*(1-r.G/260)-0.004*r.A*r.G;
+  if(r.G<0.5||r.t>=160){r.G=0;r.over=true}
+  if(r.G>60)r.sick++;
+}
+function spawn(arr,sp,near){
+  var top=FH-44,x=rnd(16,fw-16),y=rnd(16,top);
+  if(near&&arr.length){var o=arr[Math.floor(Math.random()*arr.length)];x=Math.min(Math.max(o.x+rnd(-22,22),12),fw-12);y=Math.min(Math.max(o.y+rnd(-22,22),12),top)}
+  arr.push({x:x,y:y,vx:rnd(-sp,sp),vy:rnd(-sp,sp),a:rnd(0,6.28),s:0,dead:false});
+}
+function settle(arr,n,sp,near){
+  var alive=0,i;for(i=0;i<arr.length;i++)if(!arr[i].dead)alive++;
+  for(i=0;i<5&&alive<n;i++,alive++)spawn(arr,sp,near);
+  for(i=arr.length-1;i>=0&&alive>n;i--)if(!arr[i].dead){arr[i].dead=true;alive--}
+  var top=FH-44;
+  for(i=arr.length-1;i>=0;i--){var p=arr[i];
+    p.s+=p.dead?-.07:.06;if(p.s>1)p.s=1;
+    if(p.s<=0){arr.splice(i,1);continue}
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<10||p.x>fw-10)p.vx=-p.vx;if(p.y<10||p.y>top)p.vy=-p.vy;
+  }
+}
+function drawField(){
+  sizeField();if(!fx)return;
+  var x=fx,w=fw,h=FH,r=cur,muted=css("--muted");
+  x.clearRect(0,0,w,h);x.globalAlpha=1;x.textAlign="center";
+  if(!r){x.fillStyle=muted;x.font="16px "+css("--body");x.fillText("Inside the body. Nothing here yet.",w/2,h/2);return}
+  var red=css("--stamp"),blue=css("--blue"),ok=css("--ok");
+  x.lineCap="round";
+  if(r.kind==="vax"){
+    var prog=1-r.intro/r.introMax;
+    for(var i=0;i<8;i++){var al=Math.min(Math.max(prog*8-i,0),1);if(al<=0)continue;var mx=(i+1)*w/9;x.globalAlpha=al;x.strokeStyle=ok;x.lineWidth=3;x.beginPath();x.arc(mx,h-20,8,0,6.28);x.stroke();x.fillStyle=ok;x.beginPath();x.arc(mx,h-20,3,0,6.28);x.fill()}
+    if(r.intro>0){
+      x.globalAlpha=Math.min(1,r.intro/15,(r.introMax-r.intro)/15);x.strokeStyle=red;x.lineWidth=2;x.setLineDash([4,4]);
+      for(var k=0;k<6;k++){x.beginPath();x.arc(w*(k+1)/7,(h-44)/2,10,0,6.28);x.stroke()}
+      x.setLineDash([]);
+    }
+  }
+  x.fillStyle=red;x.strokeStyle=red;x.lineWidth=2;
+  r.germs.forEach(function(g){x.globalAlpha=g.s;var R=4.5*g.s;x.beginPath();x.arc(g.x,g.y,R,0,6.28);x.fill();
+    for(var q=0;q<6;q++){var a=g.a+q*1.047;x.beginPath();x.moveTo(g.x+Math.cos(a)*R,g.y+Math.sin(a)*R);x.lineTo(g.x+Math.cos(a)*R*1.8,g.y+Math.sin(a)*R*1.8);x.stroke()}});
+  x.strokeStyle=blue;x.lineWidth=2.5;
+  r.abs.forEach(function(b){x.globalAlpha=b.s;x.beginPath();x.moveTo(b.x,b.y+8);x.lineTo(b.x,b.y);x.lineTo(b.x-6,b.y-7);x.moveTo(b.x,b.y);x.lineTo(b.x+6,b.y-7);x.stroke()});
+  x.globalAlpha=1;x.fillStyle=muted;x.font="bold 13px "+css("--body");x.textAlign="left";
+  x.fillText(r.intro>0?"Vaccination":"Day "+Math.floor(r.t/10),12,20);
+}
+var ranK={};
+function meter(r){var sick=r.G>60;$("germBar").style.width=Math.min(r.G/260*100,100)+"%";$("germBar").style.background=sick?"var(--stamp)":"var(--ok)";$("germState").textContent=sick?"Feeling sick":"Feeling fine"}
+function finish(r){
+  $(r.kind==="vax"?"pkVax":"pkNone").textContent=r.sick?"Sick for about "+Math.round(r.sick/10)+" days":"Never felt sick";
+  $("simStatus").textContent=r.kind==="vax"
+    ?"Memory cells recognized the germ right away. Antibodies arrived before it could spread."
+    :"Antibodies took about a week to arrive. By then the germ was everywhere.";
+  $("runNone").disabled=$("runVax").disabled=false;
+  ranK[r.kind]=1;if(ranK.none&&ranK.vax)$("simWhy").hidden=false;
+}
+function loop(now){
+  var r=cur,dt=Math.min(now-lastT,100);lastT=now;acc+=dt;
+  while(acc>=50){acc-=50;tick(r)}
+  meter(r);
+  settle(r.germs,r.intro>0?0:Math.round(r.G),.35,true);
+  settle(r.abs,Math.round(r.A/4),.8,false);
+  drawField();
+  if(r.over&&!r.germs.length){finish(r);return}
+  raf=requestAnimationFrame(loop);
+}
+function start(kind){
+  cancelAnimationFrame(raf);cur=newRun(kind);acc=0;lastT=performance.now();
+  $("runNone").disabled=$("runVax").disabled=true;
+  $("simStatus").textContent=kind==="vax"
+    ?"The vaccine shows a harmless preview of the germ (dashed circles). The body files away memory cells."
+    :"A germ gets in. The immune system has never seen it and starts from scratch.";
+  raf=requestAnimationFrame(loop);
+}
+$("runNone").onclick=function(){start("none")};
+$("runVax").onclick=function(){start("vax")};
+drawField();
+window.addEventListener("resize",function(){fx=null;drawField()});
+
+/* ---------- lesson 2: town ---------- */
+var N=400,R0=12,VE=0.97,CANT=8,town=$("town"),cells=[],busy=false;
+for(var i=0;i<N;i++){var sp=document.createElement("span");town.appendChild(sp);cells.push(sp)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function makePop(cov){
+  var order=shuffle(cells.map(function(_,i){return i})),pop=new Array(N),nv=Math.min(N-CANT,Math.round(cov*N));
+  order.forEach(function(idx,k){pop[idx]=k<CANT?{type:"x",s:true}:k<CANT+nv?{type:"v",s:Math.random()>VE}:{type:"u",s:true}});
+  return pop;
+}
+function outbreak(pop){
+  var sus=[];pop.forEach(function(p,i){if(p.s)sus.push(i)});
+  var first=sus[Math.floor(Math.random()*sus.length)],gens=[[first]],now=[first];pop[first].inf=true;
+  while(now.length){
+    var next=[];
+    now.forEach(function(i){for(var c=0;c<R0;c++){var j=Math.floor(Math.random()*N);if(j!==i&&pop[j].s&&!pop[j].inf){pop[j].inf=true;next.push(j)}}});
+    if(next.length)gens.push(next);now=next;
+  }
+  return gens;
+}
+function paint(pop){cells.forEach(function(c,i){c.className=pop[i].type==="u"?"":pop[i].type})}
+function typical(cov){
+  var all=[];for(var k=0;k<15;k++){var pop=makePop(cov),g=outbreak(pop),n=0;g.forEach(function(a){n+=a.length});all.push({pop:pop,g:g,n:n})}
+  all.sort(function(a,b){return a.n-b.n});return all[7];
+}
+var tried={},covBtns=document.querySelectorAll("#covBtns button");
+covBtns.forEach(function(b){b.onclick=function(){
+  if(busy)return;busy=true;covBtns.forEach(function(x){x.disabled=true});
+  var pct=+b.dataset.c,r=typical(pct/100),pop=r.pop,gens=r.g,g=0,total=0;paint(pop);$("tCant").textContent="";
+  (function step(){
+    gens[g].forEach(function(i){cells[i].classList.add("inf")});total+=gens[g].length;
+    $("res"+pct).textContent=total+" of 400 sick";$("townStatus").textContent="With "+pct+"% vaccinated: "+total+(total===1?" person":" people")+" sick so far.";
+    g++;
+    if(g<gens.length){setTimeout(step,480);return}
+    var cant=pop.filter(function(p){return p.type==="x"&&p.inf}).length;
+    $("tCant").textContent=cant+" of the 8 people who cannot be vaccinated got sick.";
+    $("townStatus").textContent=total<10?"With "+pct+"% vaccinated, the outbreak stopped. The virus ran out of people to infect."
+      :"With "+pct+"% vaccinated, measles kept spreading. Too many unprotected people were within reach.";
+    $("tile"+pct).className="result "+(total<10?"good":"bad");tried[pct]=1;if(Object.keys(tried).length>=2)$("townWhy").hidden=false;
+    busy=false;covBtns.forEach(function(x){x.disabled=false});
+  })();
+}});
+paint(makePop(.8));
+
+/* ---------- lesson 3: myths and facts ---------- */
+var CELL='<div class="viz"><svg class="cell" viewBox="0 0 320 150" role="img" aria-label="Diagram: vaccine mRNA stays outside the nucleus, where DNA is kept"><rect x="4" y="4" width="312" height="142" rx="60" class="c-wall"/><circle cx="235" cy="72" r="44" class="c-nuc"/><path d="M212 60c10-12 16 12 26 0s16 12 22 0M212 84c10-12 16 12 26 0s16 12 22 0" class="c-dna"/><text x="235" y="134" text-anchor="middle">nucleus: DNA stays here</text><g class="c-mrna"><path d="M40 72c6-10 12 10 18 0s12 10 18 0s12 10 18 0"/></g><text x="80" y="44" text-anchor="middle">vaccine mRNA</text><circle cx="88" cy="104" r="5" class="c-p"/><circle cx="104" cy="110" r="5" class="c-p d2"/><circle cx="120" cy="104" r="5" class="c-p d3"/><text x="106" y="132" text-anchor="middle">protein made out here</text></svg></div>';
+var Q=[
+ {c:"Vaccines cause autism",v:"myth",k:"No. Studies of millions of children find no link between vaccines and autism.",
+  a:"One Danish study followed 657,461 children for years. Vaccinated children were no more likely to be diagnosed with autism than unvaccinated ones, including children with autistic siblings. In December 2025, WHO's vaccine safety committee reviewed 31 more studies from 2010 to 2025 and again found no causal link.",
+  b:"Why you still hear it: in November 2025 the US CDC's webpage on this topic was reworded to say a link has not been ruled out. The American Academy of Pediatrics and WHO reject that wording, and the studies themselves have not changed.",
+  s:[3,4,14],z:{t:"num",n:657461,l:"children followed in one study. Autism was no more common in the vaccinated group."}},
+ {c:"Babies get too many shots for their immune systems to handle",v:"myth",k:"No. Babies handle thousands of germs every day. Vaccines add only a tiny amount to that.",
+  a:"US health officials estimate children fend off up to 6,000 kinds of germs in everyday life, compared with roughly 320 antigens in the whole vaccine schedule through age 2.",
+  b:"Spacing shots out does not make them safer. It leaves a child unprotected for longer at the ages when these diseases are most dangerous.",
+  s:[8,9],z:{t:"bars",rows:[["Germs a child handles in daily life (up to)",6000],["Antigens in all vaccines through age 2",320]]}},
+ {c:"Catching the disease is a safer way to become immune",v:"myth",k:"No. To get immunity that way you first have to get through the disease, and the disease is the dangerous part.",
+  a:"With measles, about 1 in 5 unvaccinated people who catch it in the US end up in the hospital, and about 1 in 1,000 develop brain swelling.",
+  b:"Two doses of measles vaccine are 97% effective, without those risks.",
+  s:[6,7],z:{t:"icons",sets:[{n:5,k:1,l:"1 in 5 unvaccinated people who catch measles is hospitalized"},{n:20,k:1,l:"As many as 1 in 20 children with measles gets pneumonia"}]}},
+ {c:"mRNA vaccines change your DNA",v:"myth",k:"No. Vaccine mRNA never enters the nucleus, where your DNA is kept, and it breaks down quickly.",
+  a:"The mRNA works in the outer part of the cell, where it is read like a recipe card to make one protein. It has no way into the nucleus and no machinery to turn itself into DNA.",
+  b:"Your own cells make and discard mRNA all day long. That is its normal job.",
+  s:[10,15],z:{t:"cell"}},
+ {c:"Vaccine ingredients like aluminum and formaldehyde are toxic",v:"myth",k:"No. The amounts are tiny, and the dose is what makes something harmful.",
+  a:"Vaccine ingredients are measured in milligrams or less. Your body makes its own formaldehyde, and babies take in more aluminum from breast milk or formula than from vaccines. WHO's 2025 review found no link between aluminum-containing vaccines and chronic disease.",
+  b:"Thimerosal, a mercury-based preservative, is no longer in routine US childhood vaccines apart from some multi-dose flu vials.",
+  s:[11,4]},
+ {c:"Vaccines can cause side effects",v:"fact",k:"Yes. Most are mild, like a sore arm or a short fever. Serious reactions are very rare.",
+  a:"For most vaccines, roughly 1 or 2 severe allergic reactions happen per million doses. Safety monitoring continues after a vaccine is approved, so rare problems can be caught.",
+  b:"The fair comparison is the vaccine's side effects against the disease it prevents.",
+  s:[12,13],z:{t:"num",n:1000000,l:"doses given for every 1 or 2 severe allergic reactions."}}
+];
+function viz(q){
+  var z=q.z;if(!z)return "";
+  if(z.t==="bars"){var m=Math.max.apply(null,z.rows.map(function(r){return r[1]}));
+    return '<div class="viz">'+z.rows.map(function(r,i){return '<div class="vrow"><span>'+r[0]+'</span><div class="track"><div class="fill'+(i?" pos":"")+'" style="--w:'+Math.max(r[1]/m*100,.6)+'%"></div></div><b data-n="'+r[1]+'">'+r[1].toLocaleString()+'</b></div>'}).join("")+'</div>'}
+  if(z.t==="num")return '<div class="viz big"><b data-n="'+z.n+'">'+z.n.toLocaleString()+'</b><span>'+z.l+'</span></div>';
+  if(z.t==="icons")return '<div class="viz">'+z.sets.map(function(st){var d="";for(var i=0;i<st.n;i++)d+="<i"+(i<st.k?' class="hit"':"")+"></i>";return '<div class="irow"><div class="dots">'+d+'</div><span>'+st.l+'</span></div>'}).join("")+'</div>';
+  if(z.t==="cell")return CELL;
+  return "";
+}
+function countUp(root){if(still)return;root.querySelectorAll("[data-n]").forEach(function(e){var n=+e.dataset.n,t1=performance.now();(function f(t){var k=Math.min(Math.max((t-t1)/900,0),1);e.textContent=Math.round(n*(1-Math.pow(1-k,3))).toLocaleString();if(k<1)requestAnimationFrame(f)})(t1)})}
+$("claims").innerHTML=Q.map(function(q,i){return '<details'+(i===0?" open":"")+'><summary><span class="pill '+q.v+'">'+q.v+'</span>'+q.c+'</summary><div class="body"><p class="short">'+q.k+'</p>'+viz(q)+'<p>'+q.a+'</p><p>'+q.b+'</p>'+links(q.s)+'</div></details>'}).join("");
+document.querySelectorAll("#claims details").forEach(function(d){d.addEventListener("toggle",function(){if(d.open)countUp(d)})});
+
+/* ---------- nav highlight + entrance ---------- */
+if("IntersectionObserver" in window){
+  var navs={};document.querySelectorAll(".bar a:not(.brand)").forEach(function(a){navs[a.getAttribute("href").slice(1)]=a});
+  var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){for(var k in navs)navs[k].classList.toggle("here",k===e.target.id)}})},{rootMargin:"-45% 0px -50% 0px"});
+  document.querySelectorAll("section.sec").forEach(function(sec){spy.observe(sec)});
+  var rise=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;el.classList.add("rise");setTimeout(function(){el.classList.remove("rise")},700);rise.unobserve(el)}})},{threshold:.08});
+  document.querySelectorAll(".panel,.tcard,.flag,.claims details,.recap li").forEach(function(el){rise.observe(el)});
+}
+})();
+</script>
+</body>
+</html>
